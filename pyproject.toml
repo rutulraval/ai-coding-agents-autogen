@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-coding-agents-autogen-platform"
+version = "1.0.0"
+description = "Configurable document discovery, PDF analysis, LLM routing, scheduling, and WhatsApp notification platform built on top of the AutoGen demo repository."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.27.0",
+    "playwright>=1.46.0",
+    "pymupdf>=1.24.0",
+    "pytesseract>=0.3.10",
+    "Pillow>=10.3.0",
+    "APScheduler>=3.10.4,<4.0.0",
+    "streamlit>=1.36.0",
+    "phonenumbers>=8.13.0",
+]
+
+[project.optional-dependencies]
+autogen = [
+    "autogen-agentchat>=0.4.0",
+    "autogen-ext[openai]>=0.4.0",
+    "autogen-core>=0.4.0",
+    "tavily-python>=0.5.0",
+]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "reportlab>=4.1.0",
+    "pip-audit>=2.7.0",
+]
+
+[project.scripts]
+autoplatform = "automation_platform.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["automation_platform*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]

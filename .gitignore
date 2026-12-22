@@ -41,3 +41,10 @@ test1.json
 
 # --- Logs ---
 *.log
+
+# --- Runtime platform data & downloads ---
+data/
+*.db
+*.db-shm
+*.db-wal
+

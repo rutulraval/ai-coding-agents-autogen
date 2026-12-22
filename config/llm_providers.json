@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-22",
+  "notes": "Model IDs and pricing are loaded dynamically from this file rather than hardcoded in Python. Free-tier model rosters rotate frequently; verify current availability before enabling live calls.",
+  "default_primary_provider": "openrouter",
+  "fallback_order": [
+    "openrouter",
+    "gemini"
+  ],
+  "providers": {
+    "openrouter": {
+      "enabled": true,
+      "type": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "free_only": true,
+      "supports_models_array_fallback": true,
+      "timeout_seconds": 30,
+      "max_retries": 2,
+      "cooldown_seconds": 60,
+      "models": [
+        {
+          "id": "openrouter/free",
+          "free_tier": true,
+          "supports_structured_output": true,
+          "context_window": 200000,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "OpenRouter Free Models Router — auto-routes only to free models"
+        },
+        {
+          "id": "nvidia/nemotron-3.5-super-vl:free",
+          "free_tier": true,
+          "supports_structured_output": true,
+          "context_window": 131072,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "Verify live availability on openrouter.ai/models before use"
+        },
+        {
+          "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "free_tier": true,
+          "supports_structured_output": true,
+          "context_window": 131072,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "Verify live availability on openrouter.ai/models before use"
+        }
+      ]
+    },
+    "gemini": {
+      "enabled": true,
+      "type": "gemini",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "api_key_env": "GEMINI_API_KEY",
+      "free_only": true,
+      "supports_models_array_fallback": false,
+      "timeout_seconds": 30,
+      "max_retries": 2,
+      "cooldown_seconds": 60,
+      "models": [
+        {
+          "id": "gemini-3.5-flash-lite",
+          "free_tier": true,
+          "supports_structured_output": true,
+          "context_window": 1000000,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "Free tier eligible on Google AI Studio (verify project quota)"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "free_tier": true,
+          "supports_structured_output": true,
+          "context_window": 1000000,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "Free tier eligible on Google AI Studio (verify project quota)"
+        },
+        {
+          "id": "gemini-2.5-flash",
+          "free_tier": true,
+          "supports_structured_output": true,
+          "context_window": 1000000,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "Legacy model retained for existing projects with active access"
+        }
+      ]
+    },
+    "custom": {
+      "enabled": false,
+      "type": "openai_compat",
+      "base_url_env": "CUSTOM_LLM_BASE_URL",
+      "base_url": "http://localhost:11434/v1",
+      "api_key_env": "CUSTOM_LLM_API_KEY",
+      "free_only": true,
+      "supports_models_array_fallback": false,
+      "timeout_seconds": 60,
+      "max_retries": 1,
+      "cooldown_seconds": 30,
+      "models": [
+        {
+          "id": "llama3.2",
+          "free_tier": false,
+          "supports_structured_output": true,
+          "context_window": 128000,
+          "input_cost_per_1m": 0.0,
+          "output_cost_per_1m": 0.0,
+          "notes": "Example local Ollama/OpenAI-compatible endpoint"
+        }
+      ]
+    }
+  }
+}

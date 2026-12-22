@@ -1,53 +1,120 @@
-# 🤖 AI Coding Agents — AutoGen + MCP + Tavily + Gemini
+# AI Coding Agents & Document Automation Platform (AutoGen + Playwright + PyMuPDF + LLM Router + WhatsApp)
 
-> **A hands-on Python playground for learning how to build, orchestrate, and extend AI coding agents using Microsoft AutoGen, Model Context Protocol (MCP), Tavily real-time web search, and Google Gemini.**
+> **Transforms the original Microsoft AutoGen learning demos into a reusable, configurable, deterministic-first document monitoring and PDF analysis platform — while preserving all 9 original demo scripts untouched.**
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python)](https://python.org)
-[![AutoGen](https://img.shields.io/badge/AutoGen-0.4%2B-orange)](https://microsoft.github.io/autogen/)
-[![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-brightgreen?logo=google)](https://aistudio.google.com)
-[![Tavily](https://img.shields.io/badge/Tavily-Web%20Search-purple)](https://tavily.com)
-[![License](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
+## Key Capabilities
 
----
-
-## 📌 About This Repository
-
-This repo captures a **real learning journey** into AI agent development. Each Python file is a self-contained demo focused on one key concept — from a single streaming agent all the way to multi-agent teams, browser automation via MCP, real-time web search, image understanding, and stateful memory transfer between agents.
-
-Every file is **heavily commented** to explain not just *what* the code does, but *why* — building the mental model needed to design and extend AI coding agents confidently.
+1. **Multi-Job Local Web Dashboard (Streamlit)** — 12 screens to configure and monitor independent workflows without editing Python code.
+2. **Deterministic Browser Automation (Playwright)** — Navigation, search form detection/submission, pagination, direct PDF links, button/JS downloads, session persistence, site adapters, and SQLite selector cache.
+3. **CAPTCHA Detection & Human-in-the-Loop** — Detects reCAPTCHA, hCaptcha, Cloudflare, and image challenges; pauses execution, preserves session state, notifies the user, and resumes after manual verification (never bypasses CAPTCHAs).
+4. **Safe PDF Downloader** — Bounded concurrency, MIME & `%PDF-` signature validation, SHA-256 duplicate detection, conditional HTTP (`ETag`/`Last-Modified`/`304`), atomic writes, storage quotas, and retention cleanup.
+5. **PDF Extraction & Analysis Pipeline** — PyMuPDF text extraction, Tesseract OCR fallback (`eng+guj+hin`), Unicode normalization, deterministic keyword/phrase/regex matching, page citations, cached analysis results, and gated LLM semantic extraction.
+6. **Provider-Independent LLM Router** — Config-driven catalog (`config/llm_providers.json`) supporting OpenRouter (`models` fallback array & `openrouter/free`), Google Gemini REST API, and optional OpenAI-compatible endpoints with HTTP 429/401/402/5xx handling, `Retry-After` cooldowns, privacy gating, and cost/call budgets.
+7. **Official Meta WhatsApp Cloud API** — E.164 validation, opt-in checks, approved templates, immediate alerts & digests, idempotency deduplication, webhook delivery-status tracking (`accepted` != `delivered`), and safe dry-run mode.
+8. **Persistent Scheduling & Recovery** — APScheduler synced to SQLite with interval/daily/weekly/cron triggers, default timezone `Asia/Kolkata`, overlap prevention, missed-run policies, checkpoint recovery, and graceful shutdown.
+9. **Security Controls** — SSRF/URL validation, path traversal containment, filename sanitization, secret redaction in logs/DB, prompt-injection boundary delimiters, and zero secrets stored in job JSON configs.
 
 ---
 
-## 🗂️ Project Structure
+## Exact Commands
 
+### 1. Installation
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # macOS / Linux (Windows: .venv\Scripts\activate)
+pip install --upgrade pip
+pip install -r requirements.txt
+pip install --no-deps --no-build-isolation -e .
+playwright install chromium
 ```
+*(Optional for scanned PDF OCR on macOS: `brew install tesseract tesseract-lang`; Ubuntu/Debian: `sudo apt-get install tesseract-ocr tesseract-ocr-guj tesseract-ocr-hin`.)*
+
+### 2. Configuration
+```bash
+cp .env.example .env
+# Edit .env as needed. External LLM calls and live WhatsApp sends stay OFF by default.
+autoplatform init-db
+```
+
+### 3. Starting the Application (Dashboard / Scheduler)
+```bash
+# Local Streamlit dashboard (all 12 screens)
+autoplatform dashboard
+
+# Persistent background scheduler
+autoplatform run-scheduler
+```
+
+### 4. Creating a Job
+```bash
+autoplatform create-job \
+  --name "Government Document Monitor" \
+  --url "https://example.gov/notifications" \
+  --keywords "Recruitment,Examination" \
+  --exact-phrases "Recruitment Notification" \
+  --language "English" \
+  --schedule "daily"
+```
+*(Or use the **Create Job** screen in the Streamlit dashboard.)*
+
+### 5. Running a Job
+```bash
+autoplatform list-jobs
+autoplatform run-job <job_id_or_name>
+# Resume an interrupted run from its checkpoint:
+autoplatform run-job <job_id_or_name> --resume <execution_id>
+```
+
+### 6. Running Tests
+```bash
+pytest -v
+```
+All automated tests use local HTML fixtures, generated sample PDFs, and mocked external APIs (zero paid LLM calls or real WhatsApp messages).
+
+---
+
+## Project Structure
+
+```text
 ai-coding-agents-autogen/
-│
-├── main.py                    # 🟢 START HERE — Single agent, streaming output
-├── aiMCP_Demo.py              # 🌐 Agent controls a browser via Playwright MCP
-├── aiMCP_filesystem_demo.py   # 📁 Agent reads local files via Filesystem MCP
-├── multiagentdemo.py          # 👥 Multi-agent team (Marketing + Data Analyst)
-├── multimodaldemo.py          # 🖼️  Agent analyses images (multimodal input)
-├── state_preserve_demo.py     # 💾 Save & transfer agent memory between agents
-├── tavillyWebSearchDemo.py    # 🔍 Real-time web search with Tavily (standalone)
-├── tavilywithAgent.py         # 🔍🤖 Tavily wired into an agent as a tool
-├── userproxydemo.py           # 🧑 Human-in-the-loop with UserProxyAgent
-│
-├── .env.example               # 🔑 Template for API keys (copy to .env)
-├── requirements.txt           # 📦 Python dependencies
-├── .gitignore                 # 🚫 Excludes secrets, venvs, caches
-└── README.md                  # 📖 This file
+├── automation_platform/          # Production automation platform
+│   ├── config.py                 # Pydantic models (Sections A-G) & secret masking
+│   ├── security.py               # SSRF/URL checks, safe paths, redaction, delimiters
+│   ├── logging_utils.py          # Structured logging with secret redaction
+│   ├── cli.py                    # `autoplatform` CLI entry point
+│   ├── db/                       # SQLite migrations & repository
+│   ├── browser/                  # Playwright engine, adapters, selector cache, CAPTCHA
+│   ├── search/                   # Optional async-safe Tavily adapter
+│   ├── downloader/               # Concurrent, deduplicated PDF downloader
+│   ├── pdf/                      # PyMuPDF extractor, OCR fallback, matcher, analyzer
+│   ├── llm/                      # OpenRouter, Gemini, OpenAI-compat adapters & router
+│   ├── notifications/            # Official Meta WhatsApp Cloud API client
+│   ├── scheduler/                # APScheduler service synced with SQLite
+│   └── workflow/                 # Checkpointed end-to-end WorkflowRunner
+├── dashboard/app.py              # 12-screen Streamlit configuration dashboard
+├── config/llm_providers.json     # Configurable provider endpoints, models & pricing
+├── tests/                        # Pytest suite + local HTML & PDF fixtures
+├── docs/
+│   ├── ARCHITECTURE.md           # Phase 1 investigation & system design
+│   ├── MACOS_INSTALL.md          # macOS installation instructions
+│   ├── USER_GUIDE.md             # Non-technical configuration & CLI guide
+│   └── TROUBLESHOOTING.md        # Common issues and fixes
+├── DEVELOPMENT_PROGRESS.md       # Progress checkpoint tracker
+├── pyproject.toml
+├── requirements.txt
+├── .env.example
+└── <9 original AutoGen demo scripts preserved untouched>
 ```
 
 ---
 
-## 🧠 Core Concepts Covered
+## Original AutoGen Demonstration Scripts (Preserved)
 
 | Demo File | Concept | Key Classes |
 |-----------|---------|-------------|
 | `main.py` | Single agent + streaming | `AssistantAgent`, `Console` |
-| `aiMCP_Demo.py` | MCP + browser control | `McpWorkbench`, `StdioServerParams` |
-| `aiMCP_filesystem_demo.py` | MCP + filesystem access | `McpWorkbench`, `StdioServerParams` |
+| `aiMCP_Demo.py` | MCP + Playwright browser control | `McpWorkbench`, `StdioServerParams` |
+| `aiMCP_filesystem_demo.py` | MCP + sandboxed filesystem | `McpWorkbench`, `StdioServerParams` |
 | `multiagentdemo.py` | Multi-agent round robin | `RoundRobinGroupChat`, `MaxMessageTermination` |
 | `multimodaldemo.py` | Multimodal (image) input | `MultiModalMessage`, `Image` |
 | `state_preserve_demo.py` | State save / load / transfer | `save_state()`, `load_state()` |
@@ -55,142 +122,16 @@ ai-coding-agents-autogen/
 | `tavilywithAgent.py` | Tool-augmented agent | `tools=[]`, `TavilyClient` |
 | `userproxydemo.py` | Human-in-the-loop | `UserProxyAgent`, `TextMentionTermination` |
 
----
-
-## 🚀 Getting Started
-
-### 1. Clone the repo
-
-```bash
-git clone https://github.com/rutulraval/ai-coding-agents-autogen.git
-cd ai-coding-agents-autogen
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
-```
-
-### 3. Install Python dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Set up API keys
-
-```bash
-cp .env.example .env
-# Edit .env and add your actual API keys
-```
-
-You'll need:
-- **Gemini API Key** → [Google AI Studio](https://aistudio.google.com/app/apikey) (free tier available)
-- **Tavily API Key** → [tavily.com](https://tavily.com) (free tier available)
-
-### 5. Install Node.js (for MCP demos)
-
-The MCP demos (`aiMCP_Demo.py`, `aiMCP_filesystem_demo.py`) require Node.js to run MCP servers:
-
-- Download from [nodejs.org](https://nodejs.org)
-- Verify: `node --version` and `npx --version`
-
-### 6. Run your first demo
-
-```bash
-# Simplest demo — single agent with streaming
-python main.py
-
-# Multi-agent collaboration
-python multiagentdemo.py
-
-# Real-time web search
-python tavilywithAgent.py
-```
+> **Security Note:** `multiagentdemo.py`, `state_preserve_demo.py`, `multimodaldemo.py`, and `userproxydemo.py` contain placeholder strings (`YOUR_GEMINI_API_KEY`). Replace with environment variables loaded from `.env` before executing those demos directly.
 
 ---
 
-## 📦 Libraries & Frameworks Used
+## Documentation Links
+- [Architecture & Repository Investigation](docs/ARCHITECTURE.md)
+- [macOS Installation Guide](docs/MACOS_INSTALL.md)
+- [User Configuration Guide](docs/USER_GUIDE.md)
+- [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
+- [Development Progress Checkpoints](DEVELOPMENT_PROGRESS.md)
 
-### 🔷 AutoGen (`autogen-agentchat`, `autogen-ext`, `autogen-core`)
-Microsoft's open-source framework for building multi-agent AI systems. Provides:
-- **`AssistantAgent`** — An LLM-powered agent that can reason, use tools, and stream responses
-- **`UserProxyAgent`** — A human placeholder that accepts keyboard input during agent conversations
-- **`RoundRobinGroupChat`** — Orchestrates multiple agents taking turns in a fixed order
-- **`McpWorkbench`** — Connects agents to external tools via the Model Context Protocol (MCP)
-- **`MultiModalMessage`** — Bundles text + images into a single agent message
-- **`save_state()` / `load_state()`** — Serialises and restores agent conversation history
-
-### 🔷 Model Context Protocol (MCP)
-An open standard (by Anthropic) for connecting AI agents to external tools and data sources via a common protocol. Used here with:
-- **`@playwright/mcp`** — Exposes Playwright browser automation as MCP tools
-- **`@modelcontextprotocol/server-filesystem`** — Exposes a sandboxed local directory as MCP tools
-
-### 🔷 Tavily
-An AI-optimised web search API that returns clean, structured results designed for LLM consumption — not raw HTML. Ideal for giving agents access to real-time information.
-
-### 🔷 Google Gemini (via OpenAI-compatible API)
-`gemini-2.5-flash` is used as the underlying LLM for all agents. AutoGen's `OpenAIChatCompletionClient` works with any OpenAI-compatible endpoint, making it easy to swap to GPT-4, Claude, Ollama, or a local model.
-
-### 🔷 python-dotenv
-Loads environment variables (API keys) from a `.env` file, keeping secrets out of source code.
-
----
-
-## 💡 Recommended Learning Order
-
-If you're new to AI agents, work through the demos in this order:
-
-```
-1. main.py                   → Understand what an agent is
-2. multiagentdemo.py         → See agents collaborate
-3. userproxydemo.py          → Put yourself in the loop
-4. tavillyWebSearchDemo.py   → Give agents real-time data
-5. tavilywithAgent.py        → Wire tools into an agent
-6. state_preserve_demo.py    → Persist & transfer memory
-7. multimodaldemo.py         → Add image understanding
-8. aiMCP_filesystem_demo.py  → Connect agents to your filesystem
-9. aiMCP_Demo.py             → Control a browser with an agent
-```
-
----
-
-## 🔐 Security Best Practices
-
-- ✅ Always store API keys in `.env` — never hardcode them in Python files
-- ✅ Add `.env` to `.gitignore` (already done in this repo)
-- ✅ Use `.env.example` as a template to share key names without values
-- ✅ When using Filesystem MCP, only expose directories you're comfortable with
-- ✅ Set termination conditions on all agent loops to prevent runaway execution
-
----
-
-## 🛠️ Extending This Project
-
-Ideas for building on top of these demos:
-
-- 🧩 Add a **code execution tool** so agents can write and run Python
-- 📧 Connect **Gmail MCP** to build an email-managing agent
-- 🗃️ Use **SQLite or Postgres MCP** for database-querying agents
-- 🧪 Build a **test-writing agent** that reads your codebase via Filesystem MCP
-- 📊 Combine Tavily + multi-agent for an **automated research report** generator
-- 🔄 Use `save_state()` to build **persistent AI assistants** across sessions
-
----
-
-## 👤 Author
-
-**Rutul Raval** · [github.com/rutulraval](https://github.com/rutulraval)
-
----
-
-## 📄 License
-
-MIT — feel free to use, modify, and share.
+## Author & License
+**Rutul Raval** · [github.com/rutulraval](https://github.com/rutulraval) · MIT License
